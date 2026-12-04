@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "description": "Constituency → sitting MLA → party lookup for the Maharashtra Legislative Assembly (15th Vidhan Sabha, elected Nov 2024). Seeded with the members appearing in MAR23-ASSEMBLY.pdf. Extend via `python -m lip seed-parties <file.json|file.csv>` or edit the `mla_party_lookup` SQL table directly.",
+    "source": "2024 Maharashtra Legislative Assembly general election results (ECI). Verify against the official member list before relying on it; by-elections and defections change affiliations.",
+    "fields": ["constituency", "constituency_en", "mla_name", "party", "party_short"]
+  },
+  "entries": [
+    {"constituency": "वांद्रे पूर्व", "constituency_en": "Vandre East", "mla_name": "वरुण सरदेसाई", "party": "Shiv Sena (Uddhav Balasaheb Thackeray)", "party_short": "SS(UBT)"},
+    {"constituency": "माढा", "constituency_en": "Madha", "mla_name": "अभिजीत पाटील", "party": "Nationalist Congress Party (Sharadchandra Pawar)", "party_short": "NCP(SP)"},
+    {"constituency": "जत", "constituency_en": "Jat", "mla_name": "गोपिचंद पडळकर", "party": "Bharatiya Janata Party", "party_short": "BJP"},
+    {"constituency": "लातूर शहर", "constituency_en": "Latur City", "mla_name": "अमित विलासराव देशमुख", "party": "Indian National Congress", "party_short": "INC"},
+    {"constituency": "भोकरदन", "constituency_en": "Bhokardan", "mla_name": "संतोष दानवे", "party": "Bharatiya Janata Party", "party_short": "BJP"},
+    {"constituency": "परळी", "constituency_en": "Parli", "mla_name": "धनंजय मुंडे", "party": "Nationalist Congress Party", "party_short": "NCP"},
+    {"constituency": "नागपूर उत्तर", "constituency_en": "Nagpur North", "mla_name": "नितिन राऊत", "party": "Indian National Congress", "party_short": "INC"},
+    {"constituency": "गुहागर", "constituency_en": "Guhagar", "mla_name": "भास्कर जाधव", "party": "Shiv Sena (Uddhav Balasaheb Thackeray)", "party_short": "SS(UBT)"},
+    {"constituency": "हदगाव", "constituency_en": "Hadgaon", "mla_name": "बाबुराव कदम-कोहळीकर", "party": "Shiv Sena", "party_short": "SHS"},
+    {"constituency": "किनवट", "constituency_en": "Kinwat", "mla_name": "भीमराव केराम", "party": "Bharatiya Janata Party", "party_short": "BJP"},
+    {"constituency": "पारनेर", "constituency_en": "Parner", "mla_name": "काशिनाथ महादु दाते सर", "party": "Nationalist Congress Party", "party_short": "NCP"},
+    {"constituency": "अंधेरी पूर्व", "constituency_en": "Andheri East", "mla_name": "मुरजी (काका) पटेल", "party": "Shiv Sena", "party_short": "SHS"},
+    {"constituency": "दर्यापूर", "constituency_en": "Daryapur", "mla_name": "गजानन लवटे", "party": "Shiv Sena (Uddhav Balasaheb Thackeray)", "party_short": "SS(UBT)"},
+    {"constituency": "एरंडोल", "constituency_en": "Erandol", "mla_name": "अमोल पाटील", "party": "Shiv Sena", "party_short": "SHS"},
+    {"constituency": "श्रीगोंदा", "constituency_en": "Shrigonda", "mla_name": "विक्रम पाचपुते", "party": "Bharatiya Janata Party", "party_short": "BJP"},
+    {"constituency": "बल्लारपूर", "constituency_en": "Ballarpur", "mla_name": "सुधीर मुनगंटीवार", "party": "Bharatiya Janata Party", "party_short": "BJP"},
+    {"constituency": "नागपूर दक्षिण", "constituency_en": "Nagpur South", "mla_name": "मोहन मते", "party": "Bharatiya Janata Party", "party_short": "BJP"},
+    {"constituency": "बोईसर", "constituency_en": "Boisar", "mla_name": "विलास तरे", "party": "Shiv Sena", "party_short": "SHS"},
+    {"constituency": "पालघर", "constituency_en": "Palghar", "mla_name": "राजेंद्र गावित", "party": "Shiv Sena", "party_short": "SHS"},
+    {"constituency": "भायखळा", "constituency_en": "Byculla", "mla_name": "मनोज जामसुतकर", "party": "Shiv Sena (Uddhav Balasaheb Thackeray)", "party_short": "SS(UBT)"},
+    {"constituency": "कांदिवली पूर्व", "constituency_en": "Kandivali East", "mla_name": "अतुल भातखळकर", "party": "Bharatiya Janata Party", "party_short": "BJP"},
+    {"constituency": "हडपसर", "constituency_en": "Hadapsar", "mla_name": "चेतन तुपे", "party": "Nationalist Congress Party", "party_short": "NCP"}
+  ]
+}

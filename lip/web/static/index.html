@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly Q&amp;A Extractor</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2430; --muted: #5d6675; --line: #e2e5ea;
+    --accent: #1f4e79; --accent-2: #2e6da4; --ok: #1a7f4b; --warn: #a76100; --bad: #b42318;
+    --chip: #eef3f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12161c; --panel:#1a2029; --ink:#e6e9ee; --muted:#9aa4b2; --line:#2a323d;
+            --accent:#6aa5df; --accent-2:#8bbbe8; --chip:#232c38; --ok:#4cc38a; --warn:#e3a33b; --bad:#f07167; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel);
+           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size: 18px; margin:0; }
+  header .stats { color: var(--muted); font-size: 13px; }
+  main { padding: 18px 24px; display:grid; gap:18px; grid-template-columns: 340px 1fr; align-items:start; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align:center; cursor:pointer; color: var(--muted); }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+  label.inline { display:flex; gap:6px; align-items:center; font-size:13px; color: var(--muted); }
+  input, select, button { font: inherit; color: inherit; }
+  input[type=text], input[type=date], select { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background: var(--panel); }
+  button { padding: 7px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor:pointer; }
+  button.ghost { background: transparent; color: var(--accent); }
+  button:disabled { opacity:.5; cursor: default; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .filters { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:8px; }
+  .filters .wide { grid-column: span 2; }
+  table { width:100%; border-collapse: collapse; }
+  th, td { text-align:left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  tbody tr { cursor:pointer; }
+  tbody tr:hover { background: var(--chip); }
+  .chip { display:inline-block; padding: 1px 7px; border-radius: 999px; background: var(--chip); font-size: 12px; margin: 1px 2px 1px 0; white-space: nowrap; }
+  .st-done, .st-finished { color: var(--ok); } .st-error, .st-finished_with_errors { color: var(--bad); }
+  .st-processing, .st-running, .st-queued { color: var(--warn); } .st-skipped { color: var(--muted); }
+  .muted { color: var(--muted); } .small { font-size: 12px; }
+  .bar { height: 6px; background: var(--line); border-radius: 4px; overflow:hidden; margin: 6px 0; }
+  .bar > div { height:100%; background: var(--accent-2); transition: width .4s; }
+  .pager { display:flex; gap:8px; align-items:center; justify-content: flex-end; margin-top: 8px; }
+  dialog { width: min(1000px, 96vw); max-height: 92vh; border:1px solid var(--line); border-radius: 12px; padding: 0;
+           background: var(--panel); color: var(--ink); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  .dlg-head { padding: 14px 18px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; position: sticky; top:0; background: var(--panel); }
+  .dlg-body { padding: 14px 18px; overflow:auto; max-height: calc(92vh - 60px); }
+  .meta { display:grid; grid-template-columns: 180px 1fr; gap: 4px 12px; margin-bottom: 14px; }
+  .meta dt { color: var(--muted); } .meta dd { margin:0; }
+  .text h4 { margin: 16px 0 6px; }
+  .text p { margin: 0 0 8px; white-space: pre-wrap; }
+  .text table { margin: 8px 0 12px; font-size: 13px; } .text td, .text th { border:1px solid var(--line); position: static; }
+  .warn { color: var(--warn); }
+  .tabs { display:flex; gap:4px; margin-bottom: 10px; }
+  .tabs button { background: transparent; color: var(--muted); border-color: transparent; }
+  .tabs button.active { color: var(--accent); border-color: var(--line); background: var(--chip); }
+</style>
+</head>
+<body>
+<header>
+  <h1>महाराष्ट्र विधानसभा · Q&amp;A Extractor</h1>
+  <span class="stats" id="stats"></span>
+</header>
+<main>
+  <section style="display:grid; gap:18px">
+    <div class="card">
+      <h2>Upload PDFs</h2>
+      <div class="drop" id="drop">Drop PDF bulletins here or click to choose<br><span class="small">multiple files supported</span></div>
+      <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+      <div id="chosen" class="small muted"></div>
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="force"> re-process duplicates</label>
+        <label class="inline"><input type="checkbox" id="llm"> Claude verification</label>
+      </div>
+      <div class="row"><button id="uploadBtn" disabled>Upload &amp; process</button></div>
+    </div>
+    <div class="card">
+      <h2>Ingest local folder</h2>
+      <input type="text" id="dir" placeholder="/path/to/folder/of/pdfs">
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="rec"> include subfolders</label>
+        <button class="ghost" id="dirBtn">Start batch</button>
+      </div>
+    </div>
+    <div class="card" id="batchCard" hidden>
+      <h2>Batch progress</h2>
+      <div id="batch"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button class="active" data-tab="records">Records</button>
+      <button data-tab="docs">Documents</button>
+    </div>
+    <div id="tab-records">
+      <div class="filters">
+        <input type="text" id="f-q" class="wide" placeholder="Search question, answer, subject, MLA…">
+        <select id="f-party"><option value="">All parties</option></select>
+        <select id="f-department"><option value="">All departments</option></select>
+        <select id="f-minister"><option value="">All ministers</option></select>
+        <select id="f-question_type"><option value="">Starred + Unstarred</option><option>Starred</option><option>Unstarred</option></select>
+        <input type="text" id="f-mla" placeholder="MLA name">
+        <input type="text" id="f-constituency" placeholder="Constituency">
+        <input type="text" id="f-number" placeholder="Question no.">
+        <input type="date" id="f-date_from" title="from date">
+        <input type="date" id="f-date_to" title="to date">
+        <select id="f-needs_review"><option value="">All records</option><option value="true">Needs review</option><option value="false">Clean</option></select>
+      </div>
+      <div class="row" style="justify-content: space-between">
+        <span class="muted small" id="count"></span>
+        <span>
+          <button class="ghost" data-export="xlsx">Export .xlsx</button>
+          <button class="ghost" data-export="csv">.csv</button>
+          <button class="ghost" data-export="json">.json</button>
+        </span>
+      </div>
+      <div style="overflow:auto; max-height: 64vh; margin-top: 8px">
+        <table>
+          <thead><tr><th>Q. no.</th><th>Date</th><th>Type</th><th>Subject</th><th>MLA(s)</th><th>Party</th><th>Department</th><th>Minister</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pager"><button class="ghost" id="prev">‹ Prev</button><span id="page" class="small muted"></span><button class="ghost" id="next">Next ›</button></div>
+    </div>
+    <div id="tab-docs" hidden>
+      <table>
+        <thead><tr><th>#</th><th>File</th><th>Status</th><th>Session date</th><th>Questions</th><th>Pages</th><th>Method</th><th>Processed</th></tr></thead>
+        <tbody id="docs"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg-head"><strong id="dlgTitle"></strong><button class="ghost" onclick="dlg.close()">Close</button></div>
+  <div class="dlg-body" id="dlgBody"></div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAGE = 50; let offset = 0, total = 0, files = [];
+const FILTERS = ['q','party','department','minister','question_type','mla','constituency','number','date_from','date_to','needs_review'];
+
+function params(extra = {}) {
+  const p = new URLSearchParams();
+  for (const f of FILTERS) { const v = $('#f-' + f).value.trim(); if (v) p.set(f, v); }
+  for (const [k, v] of Object.entries(extra)) p.set(k, v);
+  return p;
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) { const t = await r.text(); throw new Error(t); }
+  return r.json();
+}
+
+async function loadFacets() {
+  const f = await api('/api/facets');
+  $('#stats').textContent = `${f.counts.documents} documents · ${f.counts.questions} questions · ${f.counts.needs_review} need review`;
+  for (const [id, list] of [['#f-party', f.parties], ['#f-department', f.departments], ['#f-minister', f.ministers]]) {
+    const sel = $(id), cur = sel.value, first = sel.options[0].outerHTML;
+    sel.innerHTML = first + list.map(v => `<option>${esc(v)}</option>`).join('');
+    sel.value = cur;
+  }
+}
+
+async function loadRows() {
+  const d = await api('/api/questions?' + params({limit: PAGE, offset}));
+  total = d.total;
+  $('#count').textContent = `${total} record(s)`;
+  $('#page').textContent = total ? `${offset + 1}–${Math.min(offset + PAGE, total)} of ${total}` : '';
+  $('#prev').disabled = offset === 0; $('#next').disabled = offset + PAGE >= total;
+  $('#rows').innerHTML = d.items.map(q => `
+    <tr data-id="${q.id}">
+      <td>${esc(q.official_question_number)}${q.needs_review ? ' <span class="warn" title="needs review">●</span>' : ''}</td>
+      <td class="small">${esc(q.session_date)}</td>
+      <td class="small">${esc(q.question_type)}</td>
+      <td>${esc(q.subject)}</td>
+      <td>${q.mlas.map(m => `<span class="chip" title="${esc(m.constituency)}">${esc(m.mla_name)}</span>`).join('')}</td>
+      <td class="small">${[...new Set(q.mlas.map(m => m.political_party))].map(esc).join('<br>')}</td>
+      <td class="small">${esc(q.department_or_portfolio)}</td>
+      <td class="small">${esc(q.responding_minister)}</td>
+    </tr>`).join('') || '<tr><td colspan="8" class="muted">No records yet — upload some PDFs.</td></tr>';
+}
+
+async function loadDocs() {
+  const d = await api('/api/documents');
+  $('#docs').innerHTML = d.map(x => `<tr style="cursor:default">
+    <td>${x.id}</td><td>${esc(x.filename)}${x.error ? `<div class="small" style="color:var(--bad)">${esc(x.error.split('\n')[0])}</div>` : ''}</td>
+    <td class="st-${x.status}">${esc(x.status)}</td><td>${esc(x.session_date)}</td>
+    <td>${x.questions ?? ''}${x.declared != null && x.declared !== x.questions ? ` <span class="warn" title="declared ${x.declared}">(≠${x.declared})</span>` : ''}</td>
+    <td>${x.pages ?? ''}</td><td class="small">${esc(x.method)}</td><td class="small">${esc((x.processed_at || '').slice(0, 19).replace('T', ' '))}</td></tr>`).join('');
+}
+
+// Minimal renderer: paragraphs + Markdown pipe tables (all text escaped).
+function renderText(t) {
+  return (t || '').split(/\n{2,}/).map(block => {
+    const lines = block.split('\n');
+    if (lines.length >= 2 && lines[0].startsWith('|') && /^\|(\s*-+\s*\|)+$/.test(lines[1].replace(/ /g, ''))) {
+      const cells = l => l.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => esc(c.trim().replace(/\\\|/g, '|')));
+      const head = cells(lines[0]).map(c => `<th>${c}</th>`).join('');
+      const body = lines.slice(2).map(l => `<tr>${cells(l).map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+      return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+    return `<p>${esc(block)}</p>`;
+  }).join('');
+}
+
+async function openQuestion(id) {
+  const q = await api('/api/questions/' + id);
+  $('#dlgTitle').textContent = `प्रश्न क्र. ${q.official_question_number} — ${q.subject || ''}`;
+  const meta = [
+    ['1. State and Assembly', q.state_and_assembly], ['2. Session date', `${q.session_date ?? '—'}  (${q.session_date_raw ?? ''})`],
+    ['3. Session type', q.session_type], ['4. Official question no.', q.official_question_number],
+    ['5. Question type', q.question_type],
+    ['6–8. Asking MLA(s)', q.mlas.map(m => `${m.honorific ?? ''} ${m.mla_name} (${m.constituency ?? '?'}) — ${m.political_party}`).join('\n')],
+    ['9. Responding minister', q.responding_minister], ['10. Department / portfolio', q.department_or_portfolio],
+    ['Source', `${q.source_file} · pages ${q.page_start}–${q.page_end}`],
+  ];
+  $('#dlgBody').innerHTML =
+    `<dl class="meta">${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd style="white-space:pre-line">${esc(v)}</dd>`).join('')}</dl>` +
+    (q.review_notes.length ? `<p class="warn small">Review notes: ${q.review_notes.map(esc).join(' · ')}</p>` : '') +
+    `<div class="text"><h4>11. Original question</h4>${renderText(q.original_question)}<h4>12. Response</h4>${renderText(q.response_to_question)}</div>`;
+  dlg.showModal();
+}
+
+let pollTimer;
+function watchBatch(id) {
+  $('#batchCard').hidden = false; clearInterval(pollTimer);
+  const tick = async () => {
+    const b = await api('/api/batches/' + id);
+    const finished = b.done + b.failed + b.skipped, pct = b.total ? 100 * finished / b.total : 0;
+    $('#batch').innerHTML = `<div class="small"><span class="st-${b.status}">${esc(b.status)}</span> · ${finished}/${b.total} files · ${b.done} done · ${b.skipped} skipped · ${b.failed} failed</div>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      ${b.files.map(f => `<div class="small"><span class="st-${f.status}">●</span> ${esc(f.file)} <span class="muted">${esc(f.status)}${f.questions ? ` · ${f.questions} q` : ''}${f.seconds ? ` · ${f.seconds}s` : ''}</span>${f.error ? `<div style="color:var(--bad)">${esc(f.error)}</div>` : ''}</div>`).join('')}`;
+    if (b.status !== 'running') { clearInterval(pollTimer); loadFacets(); loadRows(); loadDocs(); }
+  };
+  tick(); pollTimer = setInterval(tick, 1500);
+}
+
+// --- upload wiring
+const drop = $('#drop'), fileInput = $('#file');
+function setFiles(list) {
+  files = [...list].filter(f => f.name.toLowerCase().endsWith('.pdf'));
+  $('#chosen').textContent = files.map(f => f.name).join(', ');
+  $('#uploadBtn').disabled = !files.length;
+}
+drop.onclick = () => fileInput.click();
+fileInput.onchange = () => setFiles(fileInput.files);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); setFiles(e.dataTransfer.files); };
+$('#uploadBtn').onclick = async () => {
+  const fd = new FormData();
+  files.forEach(f => fd.append('files', f));
+  fd.append('force', $('#force').checked); fd.append('llm', $('#llm').checked);
+  $('#uploadBtn').disabled = true;
+  try { const r = await api('/api/upload', {method: 'POST', body: fd}); watchBatch(r.batch_id); setFiles([]); }
+  catch (e) { alert(e.message); $('#uploadBtn').disabled = false; }
+};
+$('#dirBtn').onclick = async () => {
+  try {
+    const r = await api('/api/ingest-dir', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({path: $('#dir').value, recursive: $('#rec').checked, force: $('#force').checked, llm: $('#llm').checked})});
+    watchBatch(r.batch_id);
+  } catch (e) { alert(e.message); }
+};
+
+// --- filters / table / tabs
+let debounce;
+for (const f of FILTERS) $('#f-' + f).addEventListener(f === 'q' || f === 'mla' || f === 'constituency' || f === 'number' ? 'input' : 'change',
+  () => { clearTimeout(debounce); debounce = setTimeout(() => { offset = 0; loadRows(); }, 250); });
+$('#rows').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openQuestion(tr.dataset.id); };
+$('#prev').onclick = () => { offset = Math.max(0, offset - PAGE); loadRows(); };
+$('#next').onclick = () => { offset += PAGE; loadRows(); };
+document.querySelectorAll('[data-export]').forEach(b => b.onclick = () => { location.href = '/api/export?' + params({format: b.dataset.export}); });
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+  $('#tab-records').hidden = b.dataset.tab !== 'records'; $('#tab-docs').hidden = b.dataset.tab !== 'docs';
+  if (b.dataset.tab === 'docs') loadDocs();
+});
+const dlg = $('#dlg');
+loadFacets(); loadRows();
+</script>
+</body>
+</html>

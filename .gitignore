@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data / outputs
+lip.db
+lip.db-*
+uploads/
+*_questions.xlsx
+*.csv
+!data/*.csv
+
+# OS / editor
+.DS_Store
+.env
